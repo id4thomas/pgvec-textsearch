@@ -1,16 +1,13 @@
 ARG POSTGRES_VERSION="18"
-ARG PGVECTOR_VERSION="0.8.1-pg18-trixie"
+ARG PGVECTOR_VERSION="0.8.2-pg18-trixie"
 FROM pgvector/pgvector:${PGVECTOR_VERSION}
 ARG POSTGRES_VERSION
 
 # --- pg_textsearch (BM25) 설치 ---
 RUN echo "Building pg_textsearch (BM25) extension"; \
     cd "$SRC_PATH"; \
-    # git clone --branch v0.4.2 --depth 1 https://github.com/timescale/pg_textsearch.git; \
-    git clone https://github.com/timescale/pg_textsearch.git; \
+    git clone --branch v1.0.0 --depth 1 https://github.com/timescale/pg_textsearch.git; \
     cd pg_textsearch; \
-    # sed -i 's/List \*names = list_make1(makeString(\*text_config_name));/List *names = stringToQualifiedNameList(*text_config_name, NULL);/g' src/am/build.c; \
-    # sed -i 's/List \*names = list_make1(makeString(text_config_name));/List *names = stringToQualifiedNameList(text_config_name, NULL);/g' src/am/build.c; \
     make USE_PGXS=1; \
     make USE_PGXS=1 install; \
     ldconfig
@@ -18,3 +15,5 @@ RUN echo "Building pg_textsearch (BM25) extension"; \
 # Copy Initialization scripts
 COPY ./db-initialization/01-init-extension.sql /docker-entrypoint-initdb.d/01-init-extension.sql
 COPY ./db-initialization/02-init-functions.sql /docker-entrypoint-initdb.d/02-init-functions.sql
+
+COPY ./LICENSE /licenses/LICENSE
