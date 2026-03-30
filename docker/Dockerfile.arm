@@ -12,6 +12,9 @@ RUN echo "Building pg_textsearch (BM25) extension"; \
     make USE_PGXS=1 install; \
     ldconfig
 
+# Preload pg_textsearch
+RUN echo "shared_preload_libraries = 'pg_textsearch'" >> /usr/share/postgresql/postgresql.conf.sample
+
 # Copy Initialization scripts
 COPY ./db-initialization/01-init-extension.sql /docker-entrypoint-initdb.d/01-init-extension.sql
 COPY ./db-initialization/02-init-functions.sql /docker-entrypoint-initdb.d/02-init-functions.sql

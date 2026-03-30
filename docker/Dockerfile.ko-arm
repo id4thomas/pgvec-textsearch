@@ -93,6 +93,9 @@ RUN apt-get remove -y build-essential git autoconf \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Preload pg_textsearch
+RUN echo "shared_preload_libraries = 'pg_textsearch'" >> /usr/share/postgresql/postgresql.conf.sample
+
 # Copy Initialization scripts
 COPY ./db-initialization/01-init-extension.sql /docker-entrypoint-initdb.d/01-init-extension.sql
 COPY ./db-initialization/02-init-functions.sql /docker-entrypoint-initdb.d/02-init-functions.sql
