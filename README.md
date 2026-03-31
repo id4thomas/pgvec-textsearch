@@ -39,12 +39,15 @@ docker pull id4thomas/pgvec-textsearch-ko:${IMAGE_TAG}
 docker run command:
 - Sample `.env` (example [here](./.env.sample))
 - running with docker volume
+- setting `shared_preload_libraries=pg_textsearch` is needed to use pg_textsearch
+    - "pg_textsearch must be loaded via shared_preload_libraries. Add the following to postgresql.conf and restart the server"
 ```
 docker run -d \
     --env-file ./.env \
     -p ${POSTGRES_PORT:-5432}:5432 \
     -v ${DOCKER_VOLUME_NAME}:/var/lib/postgresql \
-    id4thomas/pgvec-textsearch-ko:${IMAGE_TAG}
+    id4thomas/pgvec-textsearch-ko:${IMAGE_TAG} \
+    postgres -c shared_preload_libraries=pg_textsearch
 ```
 
 You should see logs like
