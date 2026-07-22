@@ -1,7 +1,7 @@
 # pgvec-textsearch
 PostgresQL docker image with [pgvector](https://github.com/pgvector/pgvector) + [timescale/pg_textsearch](https://github.com/timescale/pg_textsearch)
 - Based on postgresql 18
-- Uses [`pgvector/pgvector:0.8.1-pg18-trixie`](https://hub.docker.com/layers/pgvector/pgvector/0.8.1-pg18-trixie/images/sha256-aa0325b05ac053ddabb8a4a9357e8c5c7f4e7aa22f9331dcfb0214673e238dae) as base image
+- Uses [`pgvector/pgvector:0.8.2-pg18-trixie`](https://hub.docker.com/layers/pgvector/pgvector/0.8.2-pg18-trixie/images/sha256-4b11293842dfd06019204f6e5e5f0d2c1c9ead66fd582937ce03787450bcaeb8) as base image
 
 Test Environment:
 - DGX Spark (aarch64)
@@ -10,10 +10,10 @@ Test Environment:
 ### Building Docker Image
 
 ```
-PGVECTOR_VERSION="0.8.1-pg18-trixie"
-PG_TEXTSEARCH_VERSION="0.5.0-dev" # requires >=0.5.0 due to text_config parsing issues
+PGVECTOR_VERSION="0.8.2-pg18-trixie"
+PG_TEXTSEARCH_VERSION="1.0.0" # requires >=0.5.0 due to text_config parsing issues
 
-DATE_TAG="260130"
+DATE_TAG="260330"
 IMAGE_TAG="${DATE_TAG}-${PGVECTOR_VERSION}-${PG_TEXTSEARCH_VERSION}"
 
 ## Default Image
@@ -25,10 +25,10 @@ docker build -t pgvec-textsearch-ko: -f docker/Dockerfile.ko-arm .
 
 Using pre-built image from docker hub
 ```
-PGVECTOR_VERSION="0.8.1-pg18-trixie"
-PG_TEXTSEARCH_VERSION="0.5.0-dev" # requires >=0.5.0 due to text_config parsing issues
+PGVECTOR_VERSION="0.8.2-pg18-trixie"
+PG_TEXTSEARCH_VERSION="1.0.0" # requires >=0.5.0 due to text_config parsing issues
 
-DATE_TAG="260130"
+DATE_TAG="260330"
 IMAGE_TAG="${DATE_TAG}-${PGVECTOR_VERSION}-${PG_TEXTSEARCH_VERSION}"
 
 ## Korean image (textsearch_ko)
@@ -39,12 +39,15 @@ docker pull id4thomas/pgvec-textsearch-ko:${IMAGE_TAG}
 docker run command:
 - Sample `.env` (example [here](./.env.sample))
 - running with docker volume
+- setting `shared_preload_libraries=pg_textsearch` is needed to use pg_textsearch
+    - "pg_textsearch must be loaded via shared_preload_libraries. Add the following to postgresql.conf and restart the server"
 ```
 docker run -d \
     --env-file ./.env \
     -p ${POSTGRES_PORT:-5432}:5432 \
     -v ${DOCKER_VOLUME_NAME}:/var/lib/postgresql \
-    id4thomas/pgvec-textsearch-ko:${IMAGE_TAG}
+    id4thomas/pgvec-textsearch-ko:${IMAGE_TAG} \
+    postgres -c shared_preload_libraries=pg_textsearch
 ```
 
 You should see logs like
@@ -101,3 +104,9 @@ This repository is built upon the following works
 
 ## Tidbits
 Original experiments are recorded in [id4thomas/psi-king]() repository
+
+
+## License
+License details are recorded [here](./LICENSE)
+- [timescale/pg_textsearch](https://github.com/timescale/pg_textsearch)
+- [i0seph/textsearch_ko](https://github.com/i0seph/textsearch_ko)
